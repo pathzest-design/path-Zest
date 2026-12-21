@@ -1,0 +1,96 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>PathZest: অচেনা কারও সাথে গল্প</title>
+<meta name="description" content="অ্যাকাউন্ট ছাড়া অচেনা কারও সাথে গল্প। একই প্রশ্নের গোপন উত্তর একসাথে খোলে।">
+<link rel="icon" href="/icon.svg"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f7a55">
+<meta property="og:title" content="PathZest"><meta property="og:description" content="দুই অচেনা, এক প্রশ্ন, দুই গোপন উত্তর।">
+<style>
+:root{--bg:#f3f7f2;--card:#fff;--ink:#14261d;--mute:#5b6f63;--a:#0f7a55;--b:#ffd45c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink);height:100dvh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+h1{margin:0;font-size:22px;color:var(--a)}
+main{flex:1;min-height:0;width:100%;max-width:640px;margin:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:18px;padding:20px;margin:auto 0}
+button{font:inherit;border:0;border-radius:999px;padding:11px 18px;background:var(--a);color:#fff;cursor:pointer}
+button:disabled{opacity:.4}button.soft{background:#e3ede6;color:var(--ink)}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:9px 14px;border-radius:16px;background:var(--card);overflow-wrap:anywhere;align-self:flex-start}
+.me{align-self:flex-end;background:var(--a);color:#fff}
+.sys{align-self:center;color:var(--mute);font-size:14px;text-align:center}
+.ice{align-self:stretch;max-width:none;background:var(--b);text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}form.row{flex-wrap:nowrap}select{font:inherit;padding:8px;border-radius:10px}summary{cursor:pointer;margin-top:14px}input[type=text]{flex:1;min-width:0;font:inherit;padding:11px 16px;border-radius:999px;border:1px solid #c6d6cb}
+</style></head><body>
+<header><h1>PathZest</h1><span class="sys" id="online"></span><button class="soft" id="lang">English</button></header>
+<main>
+<section class="card" id="gate">
+<h2 data-t="title"></h2><p data-t="intro"></p><p data-t="rules"></p>
+<p data-t="hook"></p>
+<p><label><span data-t="topicLabel"></span> <select id="topic"><option value="chat" data-t="chat"></option><option value="study" data-t="study"></option><option value="sport" data-t="sport"></option><option value="calm" data-t="calm"></option></select></label></p>
+<p><label><input type="checkbox" id="ok"> <span data-t="agree"></span></label></p>
+<button id="start" data-t="start" disabled></button> <button class="soft" id="share" data-t="share"></button>
+<details><summary data-t="about"></summary><p data-t="founder"></p><p data-t="privacy"></p><p><a href="/about" data-t="aboutLink"></a> · <a href="/rules" data-t="rulesLink"></a> · <a href="/privacy" data-t="privacyLink"></a></p></details>
+</section>
+<div id="log" hidden aria-live="polite"></div>
+<div id="chat" hidden>
+<div class="sys" id="status"></div>
+<form class="row" id="qform" hidden style="margin-top:8px"><input type="text" id="answer" maxlength="200" autocomplete="off"><button data-t="seal"></button></form>
+<div class="row" style="margin:8px 0"><button id="next" data-t="next"></button><button class="soft" id="ask" data-t="ask"></button><button class="soft" id="stop" data-t="stop"></button><button class="soft" id="block" data-t="block"></button><button class="soft" id="report" data-t="report"></button></div>
+<form class="row" id="form"><input type="text" id="text" maxlength="500" autocomplete="off"><button data-t="send"></button></form>
+</div>
+</main>
+<script>
+const T={
+bn:{title:'অচেনা কারও সাথে গল্প করো',intro:'অ্যাকাউন্ট লাগে না। রিপোর্ট না হলে চ্যাট সেভ হয় না।',rules:'নিয়ম: ভদ্র থাকো। হয়রানি বা যৌন বার্তা নিষেধ। ব্যক্তিগত তথ্য বা টাকা দিও না।',agree:'আমার বয়স ১৮+ এবং নিয়ম মানছি',start:'শুরু করো',next:'পরের জন',stop:'থামো',block:'ব্লক',report:'রিপোর্ট',send:'পাঠাও',ph:'বার্তা লেখো…',waiting:'কাউকে খোঁজা হচ্ছে…',matched:'একজনকে পাওয়া গেছে',left:'ওপাশের জন চলে গেছে',stopped:'চ্যাট বন্ধ',reported:'আর এই জনের সাথে মেলানো হবে না',filtered:'লিংক, ফোন নম্বর বা আইডি পাঠানো যায় না',slow:'একটু ধীরে',typing:'লিখছে…',hook:'দুই অচেনা, এক প্রশ্ন: দুজন উত্তর দিলে তবেই উত্তর খোলে।',topicLabel:'আজ কী নিয়ে কথা?',chat:'আড্ডা',study:'পড়াশোনা',sport:'খেলাধুলা',calm:'মন হালকা করা',share:'বন্ধুকে জানাও',copied:'লিংক কপি হয়েছে',about:'আমাদের সম্পর্কে ও গোপনীয়তা',founder:'প্রতিষ্ঠাতা: মো তামিম ইকবাল',privacy:'রিপোর্ট করা হলে সেই চ্যাটের শেষ বার্তাগুলো ও IP ঠিকানা ৩০ দিন পর্যন্ত সেভ থাকে এবং অ্যাডমিন দেখতে পারে।',aboutLink:'সম্পর্কে',rulesLink:'নিয়ম',privacyLink:'গোপনীয়তা',newMsg:'নতুন বার্তা',ask:'নতুন প্রশ্ন',seal:'গোপনে জমা দাও',answerPh:'প্রশ্নের উত্তর (দুজন দিলে খুলবে)',sealed:'তোমার উত্তর জমা হলো, ওপাশের অপেক্ষা',theyAnswered:'ওপাশের জন উত্তর দিয়েছে, এবার তোমার পালা',mine:'তুমি',theirs:'ওপাশ',online:'জন অনলাইনে',banned:'সাময়িকভাবে বন্ধ করা হয়েছে',off:'সংযোগ নেই'},
+en:{title:'Chat with someone new',intro:'No account. Chats are not saved unless reported.',rules:'Rules: be kind. No harassment or sexual messages. Never share personal details or money.',agree:'I am 18+ and accept the rules',start:'Start',next:'Next',stop:'Stop',block:'Block',report:'Report',send:'Send',ph:'Write a message…',waiting:'Looking for someone…',matched:'You are connected',left:'The other person left',stopped:'Chat ended',reported:'You will not be matched with them again',filtered:'Links, phone numbers and handles are blocked',slow:'Slow down a little',typing:'typing…',hook:'Two strangers, one question: answers open only after you both reply.',topicLabel:'What is it today?',chat:'Chit-chat',study:'Study',sport:'Sports',calm:'Unwind',share:'Tell a friend',copied:'Link copied',about:'About and privacy',founder:'Founder: Md Tamim Iqbal',privacy:'If a chat is reported, its recent messages and IP addresses are kept up to 30 days for admin review.',aboutLink:'About',rulesLink:'Rules',privacyLink:'Privacy',newMsg:'New message',ask:'New question',seal:'Seal answer',answerPh:'Your answer (opens when both reply)',sealed:'Answer sealed, waiting for them',theyAnswered:'They answered, your turn',mine:'You',theirs:'Them',online:'online',banned:'Temporarily blocked',off:'Disconnected'}};
+const $=i=>document.getElementById(i);
+let count=0,lang='bn',state='',es,id,ice,typingTimer,lastTyping=0,paired=false;
+function paint(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[lang][e.dataset.t]);
+  $('lang').textContent=lang==='bn'?'English':'বাংলা';
+  $('text').placeholder=T[lang].ph;
+  $('answer').placeholder=T[lang].answerPh;
+  $('online').textContent=count?count+' '+T[lang].online:'';
+  $('status').textContent=T[lang][state]||'';
+  document.querySelectorAll('.ice').forEach(e=>e.textContent=ice[lang==='bn'?0:1]);
+}
+function setState(s,p){state=s;if(p!==undefined){paired=p;['block','report','text','ask'].forEach(i=>$(i).disabled=!p);$('qform').hidden=!p;if(s==='left'||s==='stopped')$('report').disabled=false}paint()}
+function add(cls,text){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;$('log').append(d);$('log').scrollTop=1e9}
+const post=(type,extra)=>fetch('/api',{method:'POST',body:JSON.stringify({id,type,...extra})});
+const find=()=>{$('log').textContent='';$('answer').value='';post('find',{topic:$('topic').value})};
+function key(){let k;try{k=localStorage.pz}catch(e){}k=k||Math.random().toString(36).slice(2);try{localStorage.pz=k}catch(e){}return k}
+const myKey=key();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='PathZest'});
+function connect(){
+  es=new EventSource('/events?k='+myKey);
+  es.onerror=()=>setState('off',false);
+  es.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.type==='hello'){id=m.id;find()}
+    else if(m.type==='online'){count=m.n;paint()}
+    else if(m.type==='question'){ice=m.ice;document.querySelectorAll('.ice').forEach(x=>x.classList.remove('ice'));add('ice','');$('qform').hidden=false;$('answer').value='';paint()}
+    else if(m.type==='reveal'){add('sys',T[lang].mine+': '+m.mine);add('sys',T[lang].theirs+': '+m.theirs);$('qform').hidden=true}
+    else if(m.type==='waiting')setState('waiting',false);
+    else if(m.type==='matched'){$('log').textContent='';ice=m.ice;add('ice','');setState('matched',true)}
+    else if(m.type==='msg'){add('',m.text);setState('matched');if(document.hidden)document.title='● '+T[lang].newMsg}
+    else if(m.type==='own')add('me',m.text);
+    else if(m.type==='left')setState('left',false);
+    else if(m.type==='reported')setState('reported',false);
+    else if(m.type==='banned'){es.close();setState('banned',false)}
+    else if(m.type==='typing'){setState('typing');clearTimeout(typingTimer);typingTimer=setTimeout(()=>{if(paired)setState('matched')},1500)}
+    else add('sys',T[lang][m.type]);
+  };
+}
+$('ok').onchange=e=>$('start').disabled=!e.target.checked;
+$('start').onclick=()=>{$('gate').hidden=true;$('log').hidden=$('chat').hidden=false;setState('waiting',false);connect()};
+$('lang').onclick=()=>{lang=lang==='bn'?'en':'bn';paint()};
+$('next').onclick=find;
+$('ask').onclick=()=>post('ask');
+$('qform').onsubmit=e=>{e.preventDefault();const t=$('answer').value.trim();if(t&&paired){post('answer',{text:t});$('answer').value=''}};
+$('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'PathZest',url:location.origin});else{await navigator.clipboard.writeText(location.origin);$('share').textContent=T[lang].copied}}catch(e){}};
+$('stop').onclick=()=>{post('leave');setState('stopped',false)};
+$('block').onclick=()=>post('block');
+$('report').onclick=()=>post('report');
+$('text').oninput=()=>{if(Date.now()-lastTyping>1000){lastTyping=Date.now();post('typing')}};
+$('form').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(t&&paired){post('msg',{text:t});$('text').value=''}};
+paint();
+</script></body></html>

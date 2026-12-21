@@ -1,0 +1,25 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>PathZest Admin</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:auto;padding:16px;background:#f3f7f2;color:#14261d}.c{background:#fff;border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere}button,input{font:inherit;padding:8px 14px;margin:4px 4px 4px 0}</style>
+<h1>PathZest অ্যাডমিন</h1>
+<form id="f"><input type="password" id="p" placeholder="পাসওয়ার্ড" required><button>দেখাও</button></form>
+<div id="out"></div>
+<script>
+const out=document.getElementById('out');let pw='';
+const el=(tag,text,parent,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e};
+async function act(body){await fetch('/admin/action',{method:'POST',headers:{'x-admin-password':pw},body:JSON.stringify(body)});load()}
+async function load(){
+  const r=await fetch('/admin/data',{headers:{'x-admin-password':pw}});
+  out.textContent='';
+  if(!r.ok){el('p',r.status===429?'অনেকবার ভুল হয়েছে, পরে চেষ্টা করো':'পাসওয়ার্ড ভুল',out);return}
+  const d=await r.json();
+  el('p','অনলাইন: '+d.online+' · রিপোর্ট: '+d.cases.length,out);
+  for(const c of d.cases){const box=el('div','',out,'c');el('b',new Date(c.time).toLocaleString()+' · IP '+c.ip,box);
+    for(const m of c.messages)el('div',(m.from==='reported'?'অভিযুক্ত: ':'রিপোর্টকারী: ')+m.text,box);
+    if(!c.messages.length)el('div','(কোনো বার্তা নেই)',box);
+    el('button','৭ দিন ব্যান',box).onclick=()=>act({action:'ban',id:c.id});
+    el('button','বাতিল',box).onclick=()=>act({action:'dismiss',id:c.id});}
+  el('h2','ব্যান তালিকা',out);
+  for(const [ip,until] of d.bans){const box=el('div',ip+' · '+new Date(until).toLocaleString()+' পর্যন্ত ',out,'c');el('button','ব্যান তুলে দাও',box).onclick=()=>act({action:'unban',ip})}
+}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();pw=document.getElementById('p').value;load()};
+</script></html>
