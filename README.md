@@ -22,6 +22,7 @@
 | `ADMIN_PASSWORD` | অন্তত ১০ অক্ষর (ইংরেজি অক্ষর ও সংখ্যা)। না দিলে অ্যাডমিন প্যানেল বন্ধ থাকে। প্যানেল: `/admin` (HTTPS ছাড়া পাবলিকে ব্যবহার কোরো না) |
 | `CONTACT_EMAIL` | তথ্যের পাতাগুলোতে দেখানো হবে |
 | `TRUST_PROXY` | প্রক্সির পিছনে হলে `1` |
+| `CLIENT_IP_HEADER` | Render-এ `cf-connecting-ip` (render.yaml-এ দেওয়া আছে)। নিজের VPS-এ দিও না। চালু করার পর রিপোর্টের IP নিজের IP-র সাথে মিলিয়ে দেখো |
 | `DATA_DIR` | রিপোর্ট রাখার ফোল্ডার |
 
 উদাহরণ: `ADMIN_PASSWORD='নিজের-গোপন-পাসওয়ার্ড' CONTACT_EMAIL='you@example.com' node server.js`

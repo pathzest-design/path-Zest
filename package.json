@@ -1,2 +1,2 @@
 { "name": "pathzest", "version": "1.0.0", "private": true,
-  "scripts": { "start": "node server.js" }, "engines": { "node": ">=18" } }
+  "scripts": { "start": "node server.js", "test": "node --test" }, "engines": { "node": ">=18" } }

@@ -52,7 +52,11 @@ const ICE = [
 ];
 
 const send = (u, data) => u && u.res.write(`data: ${JSON.stringify(data)}\n\n`);
-const ipOf = req => (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress;
+// CLIENT_IP_HEADER: a header the host's edge overwrites (cf-connecting-ip behind Cloudflare).
+const IP_HEADER = (process.env.CLIENT_IP_HEADER || '').toLowerCase();
+const ipOf = req => (IP_HEADER && String(req.headers[IP_HEADER] || '').trim())
+  || (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim())
+  || req.socket.remoteAddress;
 
 function blocked(text) {
   const t = text.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));

@@ -12,3 +12,5 @@ services:
         sync: false
       - key: TRUST_PROXY
         value: "1"
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
